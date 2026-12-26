@@ -1,6 +1,7 @@
 package com.sohelvaivip.browser
 
 import android.app.Activity
+import android.app.AlertDialog
 import android.graphics.Bitmap
 import android.net.Uri
 import android.os.Bundle
@@ -13,10 +14,27 @@ import org.json.JSONObject
 import java.net.URLEncoder
 
 class MainActivity : Activity() {
+    private data class BrowserTab(
+        var title: String = "New tab",
+        var url: String = "",
+        val isIncognito: Boolean = false
+    )
+
     private lateinit var web: WebView
     private lateinit var address: EditText
     private lateinit var progress: ProgressBar
-    private lateinit var home: TextView
+    private lateinit var home: ScrollView
+    private lateinit var tabsBtn: TextView
+
+    private val tabs = mutableListOf(BrowserTab(title = "Home", url = ""))
+    private var activeTabIndex = 0
+
+    private val historyList = mutableListOf<String>()
+    private val bookmarksList = mutableListOf(
+        "HGZY" to "https://hgzy36.com",
+        "DKWIN" to "https://dkwin9.com",
+        "BDWIN24" to "https://bdwin24.one"
+    )
 
     // আপনার আপডেটেড server.js / Worker-এর HTTPS bootstrap endpoint
     private val panelBootstrapUrl = "https://sohel-vai-vip-api.sohel018jj.workers.dev/v1/panel/bootstrap"
@@ -34,10 +52,12 @@ class MainActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
+
         address = findViewById(R.id.addressBar)
         progress = findViewById(R.id.progress)
         web = findViewById(R.id.webView)
         home = findViewById(R.id.homeView)
+        tabsBtn = findViewById(R.id.tabsButton)
 
         web.settings.apply {
             javaScriptEnabled = true
@@ -58,13 +78,22 @@ class MainActivity : Activity() {
 
             override fun onPageStarted(view: WebView?, url: String?, favicon: Bitmap?) {
                 progress.visibility = View.VISIBLE
-                if (url != null) address.setText(url)
+                if (url != null) {
+                    address.setText(url)
+                    tabs[activeTabIndex].url = url
+                }
             }
 
             override fun onPageFinished(view: WebView?, url: String?) {
                 progress.visibility = View.GONE
                 if (url != null) {
                     address.setText(url)
+                    val tab = tabs[activeTabIndex]
+                    tab.url = url
+                    tab.title = view?.title?.takeIf { it.isNotBlank() } ?: url
+                    if (!tab.isIncognito && !historyList.contains(url)) {
+                        historyList.add(0, url)
+                    }
                     val host = Uri.parse(url).host?.lowercase()
                     if (host != null && host in supportedHosts) {
                         attachSpaRouteWatcherAndBootstrap(url, host)
@@ -98,14 +127,145 @@ class MainActivity : Activity() {
                 false
             }
         }
+
         findViewById<TextView>(R.id.backButton).setOnClickListener { if (web.canGoBack()) web.goBack() }
         findViewById<TextView>(R.id.forwardButton).setOnClickListener { if (web.canGoForward()) web.goForward() }
         findViewById<TextView>(R.id.reloadButton).setOnClickListener { web.reload() }
         findViewById<TextView>(R.id.homeButton).setOnClickListener { showHome() }
-        findViewById<TextView>(R.id.tabsButton).setOnClickListener {
-            Toast.makeText(this, "This starter has one tab; multi-tab support is a separate module.", Toast.LENGTH_SHORT).show()
-        }
+        tabsBtn.setOnClickListener { openTabSwitcherDialog() }
+
+        // নতুন Chrome-স্টাইল কন্ট্রোলগুলো
+        findViewById<TextView>(R.id.menuButton).setOnClickListener { showChromeMenu() }
+        findViewById<Button>(R.id.newTabButton).setOnClickListener { createNewTab(false) }
+        findViewById<Button>(R.id.incognitoButton).setOnClickListener { createNewTab(true) }
+
+        // শর্টকাট বাটনগুলো
+        findViewById<Button>(R.id.scHgzy).setOnClickListener { openUrlInCurrentTab("https://hgzy36.com") }
+        findViewById<Button>(R.id.scDkwin).setOnClickListener { openUrlInCurrentTab("https://dkwin9.com") }
+        findViewById<Button>(R.id.scBdwin).setOnClickListener { openUrlInCurrentTab("https://bdwin24.one") }
+        findViewById<Button>(R.id.scTg).setOnClickListener { openUrlInCurrentTab("https://t.me/HGZY_DK_BD24_Game_Prediction") }
+
+        updateTabsBadge()
         showHome()
+    }
+
+    private fun updateTabsBadge() {
+        val cur = tabs[activeTabIndex]
+        val prefix = if (cur.isIncognito) "🕵 " else "▢ "
+        tabsBtn.text = "$prefix${tabs.size}"
+    }
+
+    private fun createNewTab(incognito: Boolean) {
+        tabs.add(BrowserTab(title = if (incognito) "Incognito tab" else "New tab", url = "", isIncognito = incognito))
+        activeTabIndex = tabs.lastIndex
+        updateTabsBadge()
+        showHome()
+        Toast.makeText(
+            this,
+            if (incognito) "New Incognito tab opened" else "New tab opened",
+            Toast.LENGTH_SHORT
+        ).show()
+    }
+
+    private fun openTabSwitcherDialog() {
+        val labels = tabs.mapIndexed { idx, tab ->
+            val mark = if (idx == activeTabIndex) "● " else ""
+            val mode = if (tab.isIncognito) "[Incognito] " else ""
+            val subtitle = if (tab.url.isBlank()) "Home" else tab.url
+            "$mark$mode${tab.title} — $subtitle"
+        }.toTypedArray()
+
+        AlertDialog.Builder(this)
+            .setTitle("Tabs (${tabs.size})")
+            .setItems(labels) { _, which ->
+                activeTabIndex = which
+                val target = tabs[activeTabIndex]
+                updateTabsBadge()
+                if (target.url.isBlank()) {
+                    showHome()
+                } else {
+                    home.visibility = View.GONE
+                    web.visibility = View.VISIBLE
+                    address.setText(target.url)
+                    web.loadUrl(target.url)
+                }
+            }
+            .setPositiveButton("+ New Tab") { _, _ -> createNewTab(false) }
+            .setNeutralButton("Incognito") { _, _ -> createNewTab(true) }
+            .setNegativeButton("Close", null)
+            .show()
+    }
+
+    private fun showChromeMenu() {
+        val items = arrayOf(
+            "New tab",
+            "New Incognito tab",
+            "Bookmark current page",
+            "Bookmarks",
+            "History",
+            "Delete browsing data",
+            "Reload"
+        )
+        AlertDialog.Builder(this)
+            .setItems(items) { _, which ->
+                when (which) {
+                    0 -> createNewTab(false)
+                    1 -> createNewTab(true)
+                    2 -> bookmarkCurrentPage()
+                    3 -> openBookmarksDialog()
+                    4 -> openHistoryDialog()
+                    5 -> clearBrowserData()
+                    6 -> web.reload()
+                }
+            }
+            .show()
+    }
+
+    private fun bookmarkCurrentPage() {
+        val curUrl = web.url?.takeIf { it.isNotBlank() } ?: tabs[activeTabIndex].url
+        if (curUrl.isBlank()) {
+            Toast.makeText(this, "No page to bookmark", Toast.LENGTH_SHORT).show()
+            return
+        }
+        val title = web.title?.takeIf { it.isNotBlank() } ?: curUrl
+        bookmarksList.add(0, title to curUrl)
+        Toast.makeText(this, "Bookmarked", Toast.LENGTH_SHORT).show()
+    }
+
+    private fun openBookmarksDialog() {
+        val titles = bookmarksList.map { "${it.first}\n${it.second}" }.toTypedArray()
+        AlertDialog.Builder(this)
+            .setTitle("Bookmarks")
+            .setItems(titles) { _, which -> openUrlInCurrentTab(bookmarksList[which].second) }
+            .setNegativeButton("Close", null)
+            .show()
+    }
+
+    private fun openHistoryDialog() {
+        if (historyList.isEmpty()) {
+            Toast.makeText(this, "History is empty", Toast.LENGTH_SHORT).show()
+            return
+        }
+        val items = historyList.toTypedArray()
+        AlertDialog.Builder(this)
+            .setTitle("History")
+            .setItems(items) { _, which -> openUrlInCurrentTab(items[which]) }
+            .setNegativeButton("Close", null)
+            .show()
+    }
+
+    private fun clearBrowserData() {
+        web.clearHistory()
+        web.clearCache(true)
+        historyList.clear()
+        CookieManager.getInstance().removeAllCookies(null)
+        CookieManager.getInstance().flush()
+        Toast.makeText(this, "Browser data cleared", Toast.LENGTH_SHORT).show()
+    }
+
+    private fun openUrlInCurrentTab(url: String) {
+        address.setText(url)
+        navigate()
     }
 
     private fun navigate() {
@@ -121,6 +281,8 @@ class MainActivity : Activity() {
             Toast.makeText(this, "Only HTTP/HTTPS addresses are supported.", Toast.LENGTH_SHORT).show()
             return
         }
+        tabs[activeTabIndex].url = url
+        updateTabsBadge()
         home.visibility = View.GONE
         web.visibility = View.VISIBLE
         web.loadUrl(url)
@@ -205,7 +367,11 @@ class MainActivity : Activity() {
 
     @Deprecated("Deprecated in Android")
     override fun onBackPressed() {
-        if (::web.isInitialized && web.canGoBack()) web.goBack() else super.onBackPressed()
+        if (::web.isInitialized && web.visibility == View.VISIBLE && web.canGoBack()) {
+            web.goBack()
+        } else {
+            super.onBackPressed()
+        }
     }
 
     override fun onDestroy() {
