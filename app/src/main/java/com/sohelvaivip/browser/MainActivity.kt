@@ -156,21 +156,21 @@ class MainActivity : Activity() {
     }
 
     private fun loadRemoteLogo(logoUrl: String) {
-        val topLogo = findViewById<ImageView?>(R.id.topLogo)
-        val homeLogo = findViewById<ImageView?>(R.id.homeLogo)
+        val topLogo: ImageView? = findViewById(R.id.topLogo)
+        val homeLogo: ImageView? = findViewById(R.id.homeLogo)
         if (topLogo == null && homeLogo == null) return
 
         Thread {
+            var conn: HttpURLConnection? = null
             try {
-                val conn = (URL(logoUrl).openConnection() as HttpURLConnection).apply {
+                conn = (URL(logoUrl).openConnection() as HttpURLConnection).apply {
                     connectTimeout = 8000
                     readTimeout = 8000
                     doInput = true
                 }
                 conn.connect()
                 if (conn.responseCode == HttpURLConnection.HTTP_OK) {
-                    val bmp = conn.inputStream.use { BitmapFactory.decodeStream(it) }
-                    conn.disconnect()
+                    val bmp = conn.inputStream.use { stream -> BitmapFactory.decodeStream(stream) }
                     if (bmp != null) {
                         runOnUiThread {
                             topLogo?.setImageBitmap(bmp)
@@ -180,6 +180,8 @@ class MainActivity : Activity() {
                 }
             } catch (_: Exception) {
                 // নেটওয়ার্ক না থাকলে বা লিংক ফেল করলে অ্যাপ ক্র্যাশ করবে না
+            } finally {
+                conn?.disconnect()
             }
         }.start()
     }
