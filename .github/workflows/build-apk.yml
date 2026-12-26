@@ -23,6 +23,39 @@ jobs:
           ls -la
           ls -la app || true
 
+      - name: Generate launcher icons from remote logo
+        shell: bash
+        run: |
+          set -e
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq imagemagick
+
+          LOGO_URL="https://i.ibb.co.com/ksMF6DH3/IMG-20261226-130832-047.jpg"
+          curl -fsSL "$LOGO_URL" -o /tmp/logo_raw.jpg
+
+          # সব mipmap ফোল্ডারের সাইজ অনুযায়ী আইকন তৈরি
+          declare -A SIZES=(
+            ["mipmap-mdpi"]=48
+            ["mipmap-hdpi"]=72
+            ["mipmap-xhdpi"]=96
+            ["mipmap-xxhdpi"]=144
+            ["mipmap-xxxhdpi"]=192
+          )
+
+          RES_DIR="app/src/main/res"
+          for folder in "${!SIZES[@]}"; do
+            px="${SIZES[$folder]}"
+            out_dir="$RES_DIR/$folder"
+            mkdir -p "$out_dir"
+
+            # পুরোনো XML adaptive icon থাকলে কনফ্লিক্ট এড়াতে (প্রয়োজনে চেক করুন)
+            rm -f "$out_dir/ic_launcher.webp" "$out_dir/ic_launcher_round.webp"
+
+            # স্কয়ার ক্রপ ও রিসাইজ
+            convert /tmp/logo_raw.jpg -gravity center -crop 1:1 +repage -resize "${px}x${px}!" "$out_dir/ic_launcher.png"
+            cp "$out_dir/ic_launcher.png" "$out_dir/ic_launcher_round.png"
+          done
+
       - name: Build Debug APK
         run: |
           if [ -f ./gradlew ]; then
