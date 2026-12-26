@@ -3,6 +3,7 @@ package com.sohelvaivip.browser
 import android.app.Activity
 import android.app.AlertDialog
 import android.graphics.Bitmap
+import android.graphics.BitmapFactory
 import android.net.Uri
 import android.os.Bundle
 import android.view.KeyEvent
@@ -11,6 +12,8 @@ import android.view.inputmethod.EditorInfo
 import android.webkit.*
 import android.widget.*
 import org.json.JSONObject
+import java.net.HttpURLConnection
+import java.net.URL
 import java.net.URLEncoder
 
 class MainActivity : Activity() {
@@ -35,6 +38,8 @@ class MainActivity : Activity() {
         "DKWIN" to "https://dkwin9.com",
         "BDWIN24" to "https://bdwin24.one"
     )
+
+    private val panelLogoUrl = "https://i.ibb.co.com/ksMF6DH3/IMG-20261226-130832-047.jpg"
 
     // আপনার আপডেটেড server.js / Worker-এর HTTPS bootstrap endpoint
     private val panelBootstrapUrl = "https://sohel-vai-vip-api.sohel018jj.workers.dev/v1/panel/bootstrap"
@@ -145,8 +150,38 @@ class MainActivity : Activity() {
         findViewById<Button>(R.id.scBdwin).setOnClickListener { openUrlInCurrentTab("https://bdwin24.one") }
         findViewById<Button>(R.id.scTg).setOnClickListener { openUrlInCurrentTab("https://t.me/HGZY_DK_BD24_Game_Prediction") }
 
+        loadRemoteLogo(panelLogoUrl)
         updateTabsBadge()
         showHome()
+    }
+
+    private fun loadRemoteLogo(logoUrl: String) {
+        val topLogo = findViewById<ImageView?>(R.id.topLogo)
+        val homeLogo = findViewById<ImageView?>(R.id.homeLogo)
+        if (topLogo == null && homeLogo == null) return
+
+        Thread {
+            try {
+                val conn = (URL(logoUrl).openConnection() as HttpURLConnection).apply {
+                    connectTimeout = 8000
+                    readTimeout = 8000
+                    doInput = true
+                }
+                conn.connect()
+                if (conn.responseCode == HttpURLConnection.HTTP_OK) {
+                    val bmp = conn.inputStream.use { BitmapFactory.decodeStream(it) }
+                    conn.disconnect()
+                    if (bmp != null) {
+                        runOnUiThread {
+                            topLogo?.setImageBitmap(bmp)
+                            homeLogo?.setImageBitmap(bmp)
+                        }
+                    }
+                }
+            } catch (_: Exception) {
+                // নেটওয়ার্ক না থাকলে বা লিংক ফেল করলে অ্যাপ ক্র্যাশ করবে না
+            }
+        }.start()
     }
 
     private fun updateTabsBadge() {
