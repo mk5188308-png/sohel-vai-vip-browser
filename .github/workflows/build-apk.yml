@@ -38,3 +38,5 @@ jobs:
           name: sohel-vai-vip-debug-apk
           path: "**/outputs/apk/debug/*.apk"
           if-no-files-found: error
+
+
