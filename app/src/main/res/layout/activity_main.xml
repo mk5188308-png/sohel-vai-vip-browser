@@ -1,22 +1,283 @@
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
- android:layout_width="match_parent" android:layout_height="match_parent"
- android:orientation="vertical" android:background="#F4F7FB">
- <LinearLayout android:layout_width="match_parent" android:layout_height="58dp"
-  android:orientation="horizontal" android:gravity="center_vertical" android:padding="9dp" android:background="#07111F">
-  <TextView android:layout_width="40dp" android:layout_height="40dp" android:gravity="center" android:text="SV" android:textStyle="bold" android:textColor="#07111F" android:background="#00E5A8"/>
-  <EditText android:id="@+id/addressBar" android:layout_width="0dp" android:layout_height="42dp" android:layout_weight="1" android:layout_marginStart="8dp" android:singleLine="true" android:imeOptions="actionGo" android:inputType="textUri" android:hint="Search or enter website" android:textColor="#FFFFFF" android:textColorHint="#AAB5C5" android:paddingStart="12dp" android:background="#172337"/>
-  <TextView android:id="@+id/goButton" android:layout_width="44dp" android:layout_height="42dp" android:gravity="center" android:text="GO" android:textStyle="bold" android:textColor="#07111F" android:layout_marginStart="7dp" android:background="#00E5A8"/>
- </LinearLayout>
- <ProgressBar android:id="@+id/progress" style="?android:attr/progressBarStyleHorizontal" android:layout_width="match_parent" android:layout_height="3dp" android:max="100" android:visibility="gone" android:progressTint="#00D9A0"/>
- <FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1">
-  <WebView android:id="@+id/webView" android:layout_width="match_parent" android:layout_height="match_parent"/>
-  <TextView android:id="@+id/homeView" android:layout_width="match_parent" android:layout_height="match_parent" android:gravity="center" android:background="#F4F7FB" android:textColor="#07111F" android:textSize="22sp" android:textStyle="bold" android:text="SOHEL VAI VIP BROWSER&#10;&#10;Search a website above"/>
- </FrameLayout>
- <LinearLayout android:layout_width="match_parent" android:layout_height="54dp" android:orientation="horizontal" android:gravity="center" android:background="#FFFFFF">
-  <TextView android:id="@+id/backButton" style="@style/BrowserTool" android:text="‹"/>
-  <TextView android:id="@+id/forwardButton" style="@style/BrowserTool" android:text="›"/>
-  <TextView android:id="@+id/reloadButton" style="@style/BrowserTool" android:text="↻"/>
-  <TextView android:id="@+id/homeButton" style="@style/BrowserTool" android:text="⌂"/>
-  <TextView android:id="@+id/tabsButton" style="@style/BrowserTool" android:text="▢ 1"/>
- </LinearLayout>
-</LinearLayout>
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#F4F7FB">
+
+    <!-- মূল ব্রাউজার লেআউট -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="vertical">
+
+        <!-- টপ অ্যাড্রেস বার (আগের ID ও রঙ বজায় রাখা হয়েছে) -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="58dp"
+            android:orientation="horizontal"
+            android:gravity="center_vertical"
+            android:padding="9dp"
+            android:background="#07111F">
+
+            <TextView
+                android:layout_width="40dp"
+                android:layout_height="40dp"
+                android:gravity="center"
+                android:text="SV"
+                android:textStyle="bold"
+                android:textColor="#07111F"
+                android:background="#00E5A8" />
+
+            <EditText
+                android:id="@+id/addressBar"
+                android:layout_width="0dp"
+                android:layout_height="42dp"
+                android:layout_weight="1"
+                android:layout_marginStart="8dp"
+                android:singleLine="true"
+                android:imeOptions="actionGo"
+                android:inputType="textUri"
+                android:hint="Search or enter website"
+                android:textColor="#FFFFFF"
+                android:textColorHint="#AAB5C5"
+                android:paddingStart="12dp"
+                android:background="#172337" />
+
+            <TextView
+                android:id="@+id/goButton"
+                android:layout_width="44dp"
+                android:layout_height="42dp"
+                android:gravity="center"
+                android:text="GO"
+                android:textStyle="bold"
+                android:textColor="#07111F"
+                android:layout_marginStart="7dp"
+                android:background="#00E5A8" />
+
+            <TextView
+                android:id="@+id/menuButton"
+                android:layout_width="36dp"
+                android:layout_height="42dp"
+                android:gravity="center"
+                android:text="⋮"
+                android:textSize="20sp"
+                android:textStyle="bold"
+                android:textColor="#FFFFFF"
+                android:layout_marginStart="4dp" />
+        </LinearLayout>
+
+        <!-- প্রোগ্রেস বার -->
+        <ProgressBar
+            android:id="@+id/progress"
+            style="?android:attr/progressBarStyleHorizontal"
+            android:layout_width="match_parent"
+            android:layout_height="3dp"
+            android:max="100"
+            android:visibility="gone"
+            android:progressTint="#00D9A0" />
+
+        <!-- WebView + Chrome-স্টাইল হোম কার্ড -->
+        <FrameLayout
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1">
+
+            <WebView
+                android:id="@+id/webView"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent" />
+
+            <ScrollView
+                android:id="@+id/homeView"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:background="#F4F7FB"
+                android:padding="16dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:gravity="center_horizontal">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="20dp"
+                        android:text="SOHEL VAI VIP"
+                        android:textSize="28sp"
+                        android:textStyle="bold"
+                        android:textColor="#07111F" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        android:layout_marginBottom="18dp"
+                        android:text="Search a website above or pick a shortcut"
+                        android:textSize="13sp"
+                        android:textColor="#526071" />
+
+                    <!-- Incognito / Quick Bar -->
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal"
+                        android:gravity="center">
+
+                        <Button
+                            android:id="@+id/incognitoButton"
+                            android:layout_width="0dp"
+                            android:layout_height="42dp"
+                            android:layout_weight="1"
+                            android:text="Incognito Tab"
+                            android:textAllCaps="false"
+                            android:backgroundTint="#07111F"
+                            android:textColor="#00E5A8" />
+
+                        <Space
+                            android:layout_width="8dp"
+                            android:layout_height="1dp" />
+
+                        <Button
+                            android:id="@+id/newTabButton"
+                            android:layout_width="0dp"
+                            android:layout_height="42dp"
+                            android:layout_weight="1"
+                            android:text="+ New Tab"
+                            android:textAllCaps="false"
+                            android:backgroundTint="#00E5A8"
+                            android:textColor="#07111F" />
+                    </LinearLayout>
+
+                    <!-- শর্টকাট গ্রিড -->
+                    <GridLayout
+                        android:id="@+id/shortcutGrid"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="16dp"
+                        android:columnCount="4"
+                        android:padding="12dp"
+                        android:background="#FFFFFF">
+
+                        <Button
+                            android:id="@+id/scHgzy"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_columnWeight="1"
+                            android:text="HGZY"
+                            android:textSize="11sp" />
+
+                        <Button
+                            android:id="@+id/scDkwin"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_columnWeight="1"
+                            android:text="DKWIN"
+                            android:textSize="11sp" />
+
+                        <Button
+                            android:id="@+id/scBdwin"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_columnWeight="1"
+                            android:text="BDWIN"
+                            android:textSize="11sp" />
+
+                        <Button
+                            android:id="@+id/scTg"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_columnWeight="1"
+                            android:text="TG"
+                            android:textSize="11sp" />
+                    </GridLayout>
+                </LinearLayout>
+            </ScrollView>
+        </FrameLayout>
+
+        <!-- বটম টুলবার (আগের ID ও @style/BrowserTool বজায় রাখা হয়েছে) -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="54dp"
+            android:orientation="horizontal"
+            android:gravity="center"
+            android:background="#FFFFFF"
+            android:elevation="6dp">
+
+            <TextView
+                android:id="@+id/backButton"
+                style="@style/BrowserTool"
+                android:text="‹" />
+
+            <TextView
+                android:id="@+id/forwardButton"
+                style="@style/BrowserTool"
+                android:text="›" />
+
+            <TextView
+                android:id="@+id/reloadButton"
+                style="@style/BrowserTool"
+                android:text="↻" />
+
+            <TextView
+                android:id="@+id/homeButton"
+                style="@style/BrowserTool"
+                android:text="⌂" />
+
+            <TextView
+                android:id="@+id/tabsButton"
+                style="@style/BrowserTool"
+                android:text="▢ 1" />
+        </LinearLayout>
+    </LinearLayout>
+
+    <!-- Tab Switcher Overlay -->
+    <LinearLayout
+        android:id="@+id/tabSwitcherOverlay"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="vertical"
+        android:background="#07111F"
+        android:padding="12dp"
+        android:visibility="gone">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:gravity="center_vertical">
+
+            <Button
+                android:id="@+id/btnSwitcherAdd"
+                android:layout_width="wrap_content"
+                android:layout_height="38dp"
+                android:text="+ Tab"
+                android:backgroundTint="#00E5A8"
+                android:textColor="#07111F" />
+
+            <TextView
+                android:id="@+id/tvTabCount"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:gravity="center"
+                android:text="1 Tabs"
+                android:textColor="#FFFFFF"
+                android:textStyle="bold" />
+
+            <Button
+                android:id="@+id/btnSwitcherClose"
+                android:layout_width="wrap_content"
+                android:layout_height="38dp"
+                android:text="Done" />
+        </LinearLayout>
+
+        <GridLayout
+            android:id="@+id/tabGridContainer"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:layout_marginTop="8dp"
+            android:columnCount="2" />
+    </LinearLayout>
+</FrameLayout>
