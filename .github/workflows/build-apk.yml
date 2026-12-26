@@ -33,7 +33,8 @@ jobs:
           fi
 
       - name: Upload APK artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: sohel-vai-vip-debug-apk
-          path: app/build/outputs/apk/debug/*.apk
+    uses: actions/upload-artifact@v4
+    with:
+      name: sohel-vai-vip-debug-apk
+      path: "**/outputs/apk/debug/*.apk"
+      if-no-files-found: error
