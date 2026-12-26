@@ -155,9 +155,11 @@ class MainActivity : Activity() {
         showHome()
     }
 
-    private fun loadRemoteLogo(logoUrl: String) {
-        val topLogo: ImageView? = findViewById(R.id.topLogo)
-        val homeLogo: ImageView? = findViewById(R.id.homeLogo)
+        private fun loadRemoteLogo(logoUrl: String) {
+        val topId = resources.getIdentifier("topLogo", "id", packageName)
+        val homeId = resources.getIdentifier("homeLogo", "id", packageName)
+        val topLogo = if (topId != 0) findViewById<ImageView?>(topId) else null
+        val homeLogo = if (homeId != 0) findViewById<ImageView?>(homeId) else null
         if (topLogo == null && homeLogo == null) return
 
         Thread {
