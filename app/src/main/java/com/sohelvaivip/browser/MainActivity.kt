@@ -7,6 +7,7 @@ import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.Color
 import android.graphics.Outline
+import android.graphics.drawable.GradientDrawable
 import android.net.Uri
 import android.os.Bundle
 import android.view.KeyEvent
@@ -35,6 +36,8 @@ class MainActivity : Activity() {
     private lateinit var progress: ProgressBar
     private lateinit var home: ScrollView
     private lateinit var tabsBtn: TextView
+    private lateinit var themeBtn: TextView
+    private lateinit var langBtn: TextView
 
     private val tabs = mutableListOf(BrowserTab(title = "Home", url = ""))
     private var activeTabIndex = 0
@@ -46,15 +49,19 @@ class MainActivity : Activity() {
         "BDWIN24" to "https://bdwin24.one"
     )
 
+    // True = Light/White mode (🌞 On), False = Dark/Black mode (Off)
+    private var isLightThemeEnabled = false
+
+    // "bn" = 🇧🇩 বাংলা, "en" = 🇺🇸 English
+    private var currentLang = "bn"
+
     private val panelLogoUrl = "https://i.ibb.co.com/ksMF6DH3/IMG-20261226-130832-047.jpg"
     private val hgzyLogoUrl = "https://i.ibb.co.com/4R8BW9DZ/861d5edd-acc2-47a3-a680-9f1cf33e2365.png"
     private val dkwinLogoUrl = "https://i.ibb.co.com/8gwRwSVq/fd74a2cf-b8d9-4311-b8d0-54fa15f01f7a.png"
     private val bdwinLogoUrl = "https://i.ibb.co.com/212RV0W4/df581621-6b76-4580-b532-ccaf8c53d59b.png"
 
-    // আপনার আপডেটেড server.js / Worker-এর HTTPS bootstrap endpoint
     private val panelBootstrapUrl = "https://sohel-vai-vip-api.sohel018jj.workers.dev/v1/panel/bootstrap"
 
-    // server.js-এর ALLOWED_HOSTS-এর সাথে মিলিয়ে রাখা allowlist
     private val supportedHosts = setOf(
         "hgzy36.com", "www.hgzy36.com",
         "dkwin0.com", "www.dkwin0.com",
@@ -75,6 +82,8 @@ class MainActivity : Activity() {
         web = findViewById(R.id.webView)
         home = findViewById(R.id.homeView)
         tabsBtn = findViewById(R.id.tabsButton)
+        themeBtn = findViewById(R.id.themeButton)
+        langBtn = findViewById(R.id.langButton)
 
         web.settings.apply {
             javaScriptEnabled = true
@@ -111,6 +120,7 @@ class MainActivity : Activity() {
                     if (!tab.isIncognito && !historyList.contains(url)) {
                         historyList.add(0, url)
                     }
+                    applyWebThemeFilter()
                     val host = Uri.parse(url).host?.lowercase()
                     if (host != null && host in supportedHosts) {
                         attachSpaRouteWatcherAndBootstrap(url, host)
@@ -121,7 +131,11 @@ class MainActivity : Activity() {
             override fun onReceivedError(view: WebView?, request: WebResourceRequest?, error: WebResourceError?) {
                 if (request?.isForMainFrame == true) {
                     progress.visibility = View.GONE
-                    Toast.makeText(this@MainActivity, "Page could not be loaded. Check connection.", Toast.LENGTH_LONG).show()
+                    Toast.makeText(
+                        this@MainActivity,
+                        if (currentLang == "bn") "পেজ লোড করা যায়নি। সংযোগ পরীক্ষা করুন।" else "Page could not be loaded. Check connection.",
+                        Toast.LENGTH_LONG
+                    ).show()
                 }
             }
         }
@@ -151,10 +165,18 @@ class MainActivity : Activity() {
         findViewById<TextView>(R.id.homeButton).setOnClickListener { showHome() }
         tabsBtn.setOnClickListener { openTabSwitcherDialog() }
 
-        // নতুন Chrome-স্টাইল কন্ট্রোলগুলো
+        // ১. 🌞 থিম বাটন (On = সাদা, Off = কালো)
+        themeBtn.setOnClickListener { showThemeDialog() }
+
+        // ২. 🌐 ভাষা বাটন (🇧🇩 বাংলা / 🇺🇸 English)
+        langBtn.setOnClickListener { toggleLanguage() }
+
+        // ৩. ৩-ডট মেনু (+ New Tab ও New Incognito tab সবার আগে)
         findViewById<TextView>(R.id.menuButton).setOnClickListener { showChromeMenu() }
-        findViewById<Button>(R.id.newTabButton).setOnClickListener { createNewTab(false) }
-        findViewById<Button>(R.id.incognitoButton).setOnClickListener { createNewTab(true) }
+
+        // ব্যাক-কম্প্যাটিবল রেফারেন্স (XML-এ gone রাখা হলেও ID অক্ষত)
+        findViewById<Button?>(R.id.newTabButton)?.setOnClickListener { createNewTab(false) }
+        findViewById<Button?>(R.id.incognitoButton)?.setOnClickListener { createNewTab(true) }
 
         // শর্টকাট বাটনগুলো
         findViewById<Button>(R.id.scHgzy).setOnClickListener { openUrlInCurrentTab("https://hgzy36.com") }
@@ -164,8 +186,122 @@ class MainActivity : Activity() {
 
         loadRemoteLogo(panelLogoUrl)
         setupBrandAnimationsAndLogos()
+        applyLanguageUi()
+        applyThemeUi(isLightThemeEnabled)
         updateTabsBadge()
         showHome()
+    }
+
+    private fun showThemeDialog() {
+        val options = if (currentLang == "bn") {
+            arrayOf("On (সাদা / Light)", "Off (কালো / Dark)")
+        } else {
+            arrayOf("On (Light / White)", "Off (Dark / Black)")
+        }
+        val checkedIdx = if (isLightThemeEnabled) 0 else 1
+
+        AlertDialog.Builder(this)
+            .setTitle(if (currentLang == "bn") "🌞 ব্রাউজার থিম" else "🌞 Browser Theme")
+            .setSingleChoiceItems(options, checkedIdx) { dialog, which ->
+                isLightThemeEnabled = (which == 0)
+                applyThemeUi(isLightThemeEnabled)
+                applyWebThemeFilter()
+                dialog.dismiss()
+            }
+            .setNegativeButton(if (currentLang == "bn") "বাতিল" else "Cancel", null)
+            .show()
+    }
+
+    private fun applyThemeUi(light: Boolean) {
+        val root = findViewById<View?>(R.id.rootContainer)
+        val topBar = findViewById<View?>(R.id.topBar)
+        val bottomBar = findViewById<View?>(R.id.bottomBar)
+        val cardIds = listOf("cardHgzy", "cardDkwin", "cardBdwin")
+
+        if (light) {
+            root?.setBackgroundColor(Color.parseColor("#FFFFFF"))
+            home.setBackgroundColor(Color.parseColor("#FFFFFF"))
+            topBar?.setBackgroundColor(Color.parseColor("#F3F4F6"))
+            bottomBar?.setBackgroundColor(Color.parseColor("#FFFFFF"))
+            address.setBackgroundColor(Color.parseColor("#FFFFFF"))
+            address.setTextColor(Color.parseColor("#111827"))
+            address.setHintTextColor(Color.parseColor("#6B7280"))
+            langBtn.setBackgroundColor(Color.parseColor("#E5E7EB"))
+            langBtn.setTextColor(Color.parseColor("#111827"))
+            findViewById<TextView?>(R.id.menuButton)?.setTextColor(Color.parseColor("#111827"))
+            findViewById<TextView?>(R.id.welcomeBn)?.setTextColor(Color.parseColor("#111827"))
+            findViewById<TextView?>(R.id.descBn)?.setTextColor(Color.parseColor("#1F2937"))
+            cardIds.forEach { idName ->
+                val id = resources.getIdentifier(idName, "id", packageName)
+                if (id != 0) findViewById<View?>(id)?.setBackgroundColor(Color.parseColor("#F9FAFB"))
+            }
+            themeBtn.text = "☀️"
+        } else {
+            root?.setBackgroundColor(Color.parseColor("#0D0B1E"))
+            home.setBackgroundColor(Color.parseColor("#0D0B1E"))
+            topBar?.setBackgroundColor(Color.parseColor("#07111F"))
+            bottomBar?.setBackgroundColor(Color.parseColor("#FFFFFF"))
+            address.setBackgroundColor(Color.parseColor("#172337"))
+            address.setTextColor(Color.WHITE)
+            address.setHintTextColor(Color.parseColor("#AAB5C5"))
+            langBtn.setBackgroundColor(Color.parseColor("#172337"))
+            langBtn.setTextColor(Color.WHITE)
+            findViewById<TextView?>(R.id.menuButton)?.setTextColor(Color.WHITE)
+            findViewById<TextView?>(R.id.welcomeBn)?.setTextColor(Color.WHITE)
+            findViewById<TextView?>(R.id.descBn)?.setTextColor(Color.WHITE)
+            cardIds.forEach { idName ->
+                val id = resources.getIdentifier(idName, "id", packageName)
+                if (id != 0) findViewById<View?>(id)?.setBackgroundColor(Color.parseColor("#1A1026"))
+            }
+            themeBtn.text = "🌞"
+        }
+    }
+
+    private fun applyWebThemeFilter() {
+        if (!::web.isInitialized || web.visibility != View.VISIBLE) return
+        val js = if (isLightThemeEnabled) {
+            """
+            (function(){
+              var id = '__sohel_theme_style__';
+              var el = document.getElementById(id);
+              if (!el) { el = document.createElement('style'); el.id = id; document.documentElement.appendChild(el); }
+              el.textContent = 'html, body { background:#ffffff !important; color:#111827 !important; filter:none !important; }';
+            })();
+            """.trimIndent()
+        } else {
+            """
+            (function(){
+              var el = document.getElementById('__sohel_theme_style__');
+              if (el) el.remove();
+            })();
+            """.trimIndent()
+        }
+        web.evaluateJavascript(js, null)
+    }
+
+    private fun toggleLanguage() {
+        currentLang = if (currentLang == "bn") "en" else "bn"
+        applyLanguageUi()
+        Toast.makeText(
+            this,
+            if (currentLang == "bn") "🇧🇩 বাংলা ভাষা চালু হয়েছে" else "🇺🇸 English language enabled",
+            Toast.LENGTH_SHORT
+        ).show()
+    }
+
+    private fun applyLanguageUi() {
+        if (currentLang == "bn") {
+            langBtn.text = "🌐🇧🇩"
+            address.hint = "সার্চ করুন বা ওয়েবসাইট লিখুন"
+            findViewById<TextView?>(R.id.welcomeBn)?.text = "স্বাগতম "
+            findViewById<TextView?>(R.id.descBn)?.text = "আমাদের কমিউনিটিতে যুক্ত হয়ে VIP আপডেট, গাইড ও টুলস দেখুন।"
+        } else {
+            langBtn.text = "🌐🇺🇸"
+            address.hint = "Search or enter website"
+            findViewById<TextView?>(R.id.welcomeBn)?.text = "Welcome "
+            findViewById<TextView?>(R.id.descBn)?.text = "Join our community for VIP updates, guides, and tools."
+        }
+        updateTabsBadge()
     }
 
     private fun loadRemoteLogo(logoUrl: String) {
@@ -197,7 +333,6 @@ class MainActivity : Activity() {
                     }
                 }
             } catch (_: Exception) {
-                // নেটওয়ার্ক না থাকলে বা লিংক ফেল করলে অ্যাপ ক্র্যাশ করবে না
             } finally {
                 conn?.disconnect()
             }
@@ -213,11 +348,26 @@ class MainActivity : Activity() {
         }
     }
 
-    private fun startSpinAnimation(view: View, durationMs: Long = 3200L) {
-        view.post {
-            makeCircularView(view)
+    private fun createRingDrawable(colorHex: String, dashed: Boolean = false): GradientDrawable {
+        return GradientDrawable().apply {
+            shape = GradientDrawable.OVAL
+            setColor(Color.parseColor("#080D24"))
+            if (dashed) {
+                setStroke(4, Color.parseColor(colorHex), 10f, 8f)
+            } else {
+                setStroke(6, Color.parseColor(colorHex))
+            }
+        }
+    }
+
+    private fun startRingSpin(ringView: View?, colorHex: String, durationMs: Long = 3400L, reverse: Boolean = false) {
+        ringView ?: return
+        ringView.post {
+            makeCircularView(ringView)
+            ringView.background = createRingDrawable(colorHex, dashed = reverse)
             val anim = RotateAnimation(
-                0f, 360f,
+                if (reverse) 360f else 0f,
+                if (reverse) 0f else 360f,
                 Animation.RELATIVE_TO_SELF, 0.5f,
                 Animation.RELATIVE_TO_SELF, 0.5f
             ).apply {
@@ -225,7 +375,7 @@ class MainActivity : Activity() {
                 repeatCount = Animation.INFINITE
                 interpolator = LinearInterpolator()
             }
-            view.startAnimation(anim)
+            ringView.startAnimation(anim)
         }
     }
 
@@ -257,10 +407,12 @@ class MainActivity : Activity() {
             var conn: HttpURLConnection? = null
             try {
                 conn = (URL(urlStr).openConnection() as HttpURLConnection).apply {
-                    connectTimeout = 8000
-                    readTimeout = 8000
-                    doInput = true
-                }
+    connectTimeout = 10000
+    readTimeout = 10000
+    setRequestProperty("User-Agent", "Mozilla/5.0 (Android)")
+    doInput = true
+}
+
                 conn.connect()
                 if (conn.responseCode == HttpURLConnection.HTTP_OK) {
                     val bmp = conn.inputStream.use { stream -> BitmapFactory.decodeStream(stream) }
@@ -275,57 +427,64 @@ class MainActivity : Activity() {
         }.start()
     }
 
+    private fun findViewByName(name: String): View? {
+        val id = resources.getIdentifier(name, "id", packageName)
+        return if (id != 0) findViewById(id) else null
+    }
+
     private fun setupBrandAnimationsAndLogos() {
-        val topLogo = resources.getIdentifier("topLogo", "id", packageName).let { if (it != 0) findViewById<ImageView?>(it) else null }
-        val homeLogo = resources.getIdentifier("homeLogo", "id", packageName).let { if (it != 0) findViewById<ImageView?>(it) else null }
+        val topLogo = findViewByName("topLogo") as? ImageView
+        val homeLogo = findViewByName("homeLogo") as? ImageView
+        val logoHgzy = findViewByName("logoHgzy") as? ImageView
+        val logoDkwin = findViewByName("logoDkwin") as? ImageView
+        val logoBdwin = findViewByName("logoBdwin") as? ImageView
 
-        val logoHgzy = resources.getIdentifier("logoHgzy", "id", packageName).let { if (it != 0) findViewById<ImageView?>(it) else null }
-        val logoDkwin = resources.getIdentifier("logoDkwin", "id", packageName).let { if (it != 0) findViewById<ImageView?>(it) else null }
-        val logoBdwin = resources.getIdentifier("logoBdwin", "id", packageName).let { if (it != 0) findViewById<ImageView?>(it) else null }
-
-        topLogo?.let { startSpinAnimation(it, 4200L) }
-        homeLogo?.let { startSpinAnimation(it, 3400L) }
+        // ছবি স্থির রাখুন
+        listOfNotNull(topLogo, homeLogo, logoHgzy, logoDkwin, logoBdwin).forEach { img ->
+            img.post { makeCircularView(img) }
+            img.clearAnimation()
+        }
 
         loadImageToView(hgzyLogoUrl, logoHgzy)
         loadImageToView(dkwinLogoUrl, logoDkwin)
         loadImageToView(bdwinLogoUrl, logoBdwin)
 
-        logoHgzy?.let { startSpinAnimation(it, 3000L) }
-        logoDkwin?.let { startSpinAnimation(it, 3200L) }
-        logoBdwin?.let { startSpinAnimation(it, 3400L) }
-
-        // বাংলা লেখা একদম সাদা
-        resources.getIdentifier("welcomeBn", "id", packageName).takeIf { it != 0 }?.let {
-            findViewById<TextView?>(it)?.setTextColor(Color.WHITE)
-        }
-        resources.getIdentifier("descBn", "id", packageName).takeIf { it != 0 }?.let {
-            findViewById<TextView?>(it)?.setTextColor(Color.WHITE)
-        }
+        // শুধু চারপাশের রিং ঘুরবে
+        startRingSpin(findViewByName("topLogoRing"), "#00E5FF", 3800L, false)
+        startRingSpin(findViewByName("homeLogoRing"), "#FF35DF", 3200L, false)
+        startRingSpin(findViewByName("ringHgzy"), "#FF2A4B", 3000L, false)
+        startRingSpin(findViewByName("ringDkwin"), "#FFD400", 3200L, false)
+        startRingSpin(findViewByName("ringBdwin"), "#2979FF", 3400L, false)
 
         // English টেক্সটে রঙ-পরিবর্তন অ্যানিমেশন
-        resources.getIdentifier("communityEn", "id", packageName).takeIf { it != 0 }?.let {
-            startEnglishColorSpin(findViewById<TextView?>(it))
+        startEnglishColorSpin(findViewByName("communityEn") as? TextView)
+        startEnglishColorSpin(findViewByName("subTitleEn") as? TextView)
+
+                // কার্ড ও টাইটেলে ক্লিক করলে সংশ্লিষ্ট সাইট খোলা
+        listOf("cardHgzy" to "https://hgzy36.com", "titleHgzy" to "https://hgzy36.com").forEach { (idName, url) ->
+            findViewByName(idName)?.setOnClickListener { openPlatformSite(url) }
         }
-        resources.getIdentifier("subTitleEn", "id", packageName).takeIf { it != 0 }?.let {
-            startEnglishColorSpin(findViewById<TextView?>(it))
+        listOf("cardDkwin" to "https://dkwin0.com", "titleDkwin" to "https://dkwin0.com").forEach { (idName, url) ->
+            findViewByName(idName)?.setOnClickListener { openPlatformSite(url) }
+        }
+        listOf("cardBdwin" to "https://bdwin24.one", "titleBdwin" to "https://bdwin24.one").forEach { (idName, url) ->
+            findViewByName(idName)?.setOnClickListener { openPlatformSite(url) }
         }
 
-        // কার্ড ক্লিক করলে সংশ্লিষ্ট সাইট খোলা
-        resources.getIdentifier("cardHgzy", "id", packageName).takeIf { it != 0 }?.let {
-            findViewById<View?>(it)?.setOnClickListener { openUrlInCurrentTab("https://hgzy36.com") }
-        }
-        resources.getIdentifier("cardDkwin", "id", packageName).takeIf { it != 0 }?.let {
-            findViewById<View?>(it)?.setOnClickListener { openUrlInCurrentTab("https://dkwin9.com") }
-        }
-        resources.getIdentifier("cardBdwin", "id", packageName).takeIf { it != 0 }?.let {
-            findViewById<View?>(it)?.setOnClickListener { openUrlInCurrentTab("https://bdwin24.one") }
-        }
     }
 
     private fun updateTabsBadge() {
         val cur = tabs[activeTabIndex]
         val prefix = if (cur.isIncognito) "🕵 " else "▢ "
         tabsBtn.text = "$prefix${tabs.size}"
+    }
+    private fun openPlatformSite(url: String) {
+        tabs[activeTabIndex].url = url
+        address.setText(url)
+        updateTabsBadge()
+        home.visibility = View.GONE
+        web.visibility = View.VISIBLE
+        web.loadUrl(url)
     }
 
     private fun createNewTab(incognito: Boolean) {
@@ -335,7 +494,11 @@ class MainActivity : Activity() {
         showHome()
         Toast.makeText(
             this,
-            if (incognito) "New Incognito tab opened" else "New tab opened",
+            if (incognito) {
+                if (currentLang == "bn") "নতুন Incognito ট্যাব খোলা হয়েছে" else "New Incognito tab opened"
+            } else {
+                if (currentLang == "bn") "নতুন ট্যাব খোলা হয়েছে" else "New tab opened"
+            },
             Toast.LENGTH_SHORT
         ).show()
     }
@@ -365,20 +528,32 @@ class MainActivity : Activity() {
             }
             .setPositiveButton("+ New Tab") { _, _ -> createNewTab(false) }
             .setNeutralButton("Incognito") { _, _ -> createNewTab(true) }
-            .setNegativeButton("Close", null)
+            .setNegativeButton(if (currentLang == "bn") "বন্ধ" else "Close", null)
             .show()
     }
 
     private fun showChromeMenu() {
-        val items = arrayOf(
-            "New tab",
-            "New Incognito tab",
-            "Bookmark current page",
-            "Bookmarks",
-            "History",
-            "Delete browsing data",
-            "Reload"
-        )
+        val items = if (currentLang == "bn") {
+            arrayOf(
+                "+ নতুন ট্যাব (New tab)",
+                "🕵 Incognito ট্যাব",
+                "বুকমার্ক করুন",
+                "বুকমার্কসমূহ",
+                "হিস্ট্রি",
+                "ব্রাউজিং ডেটা মুছুন",
+                "রিলোড"
+            )
+        } else {
+            arrayOf(
+                "+ New tab",
+                "🕵 New Incognito tab",
+                "Bookmark current page",
+                "Bookmarks",
+                "History",
+                "Delete browsing data",
+                "Reload"
+            )
+        }
         AlertDialog.Builder(this)
             .setItems(items) { _, which ->
                 when (which) {
@@ -397,33 +572,33 @@ class MainActivity : Activity() {
     private fun bookmarkCurrentPage() {
         val curUrl = web.url?.takeIf { it.isNotBlank() } ?: tabs[activeTabIndex].url
         if (curUrl.isBlank()) {
-            Toast.makeText(this, "No page to bookmark", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, if (currentLang == "bn") "বুকমার্ক করার মতো পেজ নেই" else "No page to bookmark", Toast.LENGTH_SHORT).show()
             return
         }
         val title = web.title?.takeIf { it.isNotBlank() } ?: curUrl
         bookmarksList.add(0, title to curUrl)
-        Toast.makeText(this, "Bookmarked", Toast.LENGTH_SHORT).show()
+        Toast.makeText(this, if (currentLang == "bn") "বুকমার্ক হয়েছে" else "Bookmarked", Toast.LENGTH_SHORT).show()
     }
 
     private fun openBookmarksDialog() {
         val titles = bookmarksList.map { "${it.first}\n${it.second}" }.toTypedArray()
         AlertDialog.Builder(this)
-            .setTitle("Bookmarks")
+            .setTitle(if (currentLang == "bn") "বুকমার্কসমূহ" else "Bookmarks")
             .setItems(titles) { _, which -> openUrlInCurrentTab(bookmarksList[which].second) }
-            .setNegativeButton("Close", null)
+            .setNegativeButton(if (currentLang == "bn") "বন্ধ" else "Close", null)
             .show()
     }
 
     private fun openHistoryDialog() {
         if (historyList.isEmpty()) {
-            Toast.makeText(this, "History is empty", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, if (currentLang == "bn") "হিস্ট্রি খালি" else "History is empty", Toast.LENGTH_SHORT).show()
             return
         }
         val items = historyList.toTypedArray()
         AlertDialog.Builder(this)
-            .setTitle("History")
+            .setTitle(if (currentLang == "bn") "হিস্ট্রি" else "History")
             .setItems(items) { _, which -> openUrlInCurrentTab(items[which]) }
-            .setNegativeButton("Close", null)
+            .setNegativeButton(if (currentLang == "bn") "বন্ধ" else "Close", null)
             .show()
     }
 
@@ -433,7 +608,7 @@ class MainActivity : Activity() {
         historyList.clear()
         CookieManager.getInstance().removeAllCookies(null)
         CookieManager.getInstance().flush()
-        Toast.makeText(this, "Browser data cleared", Toast.LENGTH_SHORT).show()
+        Toast.makeText(this, if (currentLang == "bn") "ব্রাউজার ডেটা মুছে ফেলা হয়েছে" else "Browser data cleared", Toast.LENGTH_SHORT).show()
     }
 
     private fun openUrlInCurrentTab(url: String) {
