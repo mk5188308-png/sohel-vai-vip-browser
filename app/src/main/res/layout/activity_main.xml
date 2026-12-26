@@ -1,0 +1,22 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+ android:layout_width="match_parent" android:layout_height="match_parent"
+ android:orientation="vertical" android:background="#F4F7FB">
+ <LinearLayout android:layout_width="match_parent" android:layout_height="58dp"
+  android:orientation="horizontal" android:gravity="center_vertical" android:padding="9dp" android:background="#07111F">
+  <TextView android:layout_width="40dp" android:layout_height="40dp" android:gravity="center" android:text="SV" android:textStyle="bold" android:textColor="#07111F" android:background="#00E5A8"/>
+  <EditText android:id="@+id/addressBar" android:layout_width="0dp" android:layout_height="42dp" android:layout_weight="1" android:layout_marginStart="8dp" android:singleLine="true" android:imeOptions="actionGo" android:inputType="textUri" android:hint="Search or enter website" android:textColor="#FFFFFF" android:textColorHint="#AAB5C5" android:paddingStart="12dp" android:background="#172337"/>
+  <TextView android:id="@+id/goButton" android:layout_width="44dp" android:layout_height="42dp" android:gravity="center" android:text="GO" android:textStyle="bold" android:textColor="#07111F" android:layout_marginStart="7dp" android:background="#00E5A8"/>
+ </LinearLayout>
+ <ProgressBar android:id="@+id/progress" style="?android:attr/progressBarStyleHorizontal" android:layout_width="match_parent" android:layout_height="3dp" android:max="100" android:visibility="gone" android:progressTint="#00D9A0"/>
+ <FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1">
+  <WebView android:id="@+id/webView" android:layout_width="match_parent" android:layout_height="match_parent"/>
+  <TextView android:id="@+id/homeView" android:layout_width="match_parent" android:layout_height="match_parent" android:gravity="center" android:background="#F4F7FB" android:textColor="#07111F" android:textSize="22sp" android:textStyle="bold" android:text="SOHEL VAI VIP BROWSER&#10;&#10;Search a website above"/>
+ </FrameLayout>
+ <LinearLayout android:layout_width="match_parent" android:layout_height="54dp" android:orientation="horizontal" android:gravity="center" android:background="#FFFFFF">
+  <TextView android:id="@+id/backButton" style="@style/BrowserTool" android:text="‹"/>
+  <TextView android:id="@+id/forwardButton" style="@style/BrowserTool" android:text="›"/>
+  <TextView android:id="@+id/reloadButton" style="@style/BrowserTool" android:text="↻"/>
+  <TextView android:id="@+id/homeButton" style="@style/BrowserTool" android:text="⌂"/>
+  <TextView android:id="@+id/tabsButton" style="@style/BrowserTool" android:text="▢ 1"/>
+ </LinearLayout>
+</LinearLayout>
