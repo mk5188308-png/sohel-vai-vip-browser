@@ -1,13 +1,20 @@
 package com.sohelvaivip.browser
 
+import android.animation.ValueAnimator
 import android.app.Activity
 import android.app.AlertDialog
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
+import android.graphics.Color
+import android.graphics.Outline
 import android.net.Uri
 import android.os.Bundle
 import android.view.KeyEvent
 import android.view.View
+import android.view.ViewOutlineProvider
+import android.view.animation.Animation
+import android.view.animation.LinearInterpolator
+import android.view.animation.RotateAnimation
 import android.view.inputmethod.EditorInfo
 import android.webkit.*
 import android.widget.*
@@ -40,6 +47,9 @@ class MainActivity : Activity() {
     )
 
     private val panelLogoUrl = "https://i.ibb.co.com/ksMF6DH3/IMG-20261226-130832-047.jpg"
+    private val hgzyLogoUrl = "https://i.ibb.co.com/4R8BW9DZ/861d5edd-acc2-47a3-a680-9f1cf33e2365.png"
+    private val dkwinLogoUrl = "https://i.ibb.co.com/8gwRwSVq/fd74a2cf-b8d9-4311-b8d0-54fa15f01f7a.png"
+    private val bdwinLogoUrl = "https://i.ibb.co.com/212RV0W4/df581621-6b76-4580-b532-ccaf8c53d59b.png"
 
     // আপনার আপডেটেড server.js / Worker-এর HTTPS bootstrap endpoint
     private val panelBootstrapUrl = "https://sohel-vai-vip-api.sohel018jj.workers.dev/v1/panel/bootstrap"
@@ -53,6 +63,8 @@ class MainActivity : Activity() {
         "18bdwin24.com", "www.18bdwin24.com",
         "bdwin24.one", "www.bdwin24.one"
     )
+
+    private val activeAnimators = mutableListOf<ValueAnimator>()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -151,16 +163,20 @@ class MainActivity : Activity() {
         findViewById<Button>(R.id.scTg).setOnClickListener { openUrlInCurrentTab("https://t.me/HGZY_DK_BD24_Game_Prediction") }
 
         loadRemoteLogo(panelLogoUrl)
+        setupBrandAnimationsAndLogos()
         updateTabsBadge()
         showHome()
     }
 
-        private fun loadRemoteLogo(logoUrl: String) {
+    private fun loadRemoteLogo(logoUrl: String) {
         val topId = resources.getIdentifier("topLogo", "id", packageName)
         val homeId = resources.getIdentifier("homeLogo", "id", packageName)
         val topLogo = if (topId != 0) findViewById<ImageView?>(topId) else null
         val homeLogo = if (homeId != 0) findViewById<ImageView?>(homeId) else null
         if (topLogo == null && homeLogo == null) return
+
+        topLogo?.let { makeCircularView(it) }
+        homeLogo?.let { makeCircularView(it) }
 
         Thread {
             var conn: HttpURLConnection? = null
@@ -186,6 +202,124 @@ class MainActivity : Activity() {
                 conn?.disconnect()
             }
         }.start()
+    }
+
+    private fun makeCircularView(view: View) {
+        view.clipToOutline = true
+        view.outlineProvider = object : ViewOutlineProvider() {
+            override fun getOutline(v: View, outline: Outline) {
+                outline.setOval(0, 0, v.width, v.height)
+            }
+        }
+    }
+
+    private fun startSpinAnimation(view: View, durationMs: Long = 3200L) {
+        view.post {
+            makeCircularView(view)
+            val anim = RotateAnimation(
+                0f, 360f,
+                Animation.RELATIVE_TO_SELF, 0.5f,
+                Animation.RELATIVE_TO_SELF, 0.5f
+            ).apply {
+                duration = durationMs
+                repeatCount = Animation.INFINITE
+                interpolator = LinearInterpolator()
+            }
+            view.startAnimation(anim)
+        }
+    }
+
+    private fun startEnglishColorSpin(textView: TextView?) {
+        textView ?: return
+        val colors = intArrayOf(
+            Color.parseColor("#00E5FF"),
+            Color.parseColor("#FF2A85"),
+            Color.parseColor("#FFD400"),
+            Color.parseColor("#00E676"),
+            Color.parseColor("#7C4DFF")
+        )
+        val animator = ValueAnimator.ofArgb(*colors).apply {
+            duration = 2600L
+            repeatCount = ValueAnimator.INFINITE
+            repeatMode = ValueAnimator.RESTART
+            addUpdateListener { anim ->
+                textView.setTextColor(anim.animatedValue as Int)
+            }
+        }
+        activeAnimators.add(animator)
+        animator.start()
+    }
+
+    private fun loadImageToView(urlStr: String, target: ImageView?) {
+        target ?: return
+        makeCircularView(target)
+        Thread {
+            var conn: HttpURLConnection? = null
+            try {
+                conn = (URL(urlStr).openConnection() as HttpURLConnection).apply {
+                    connectTimeout = 8000
+                    readTimeout = 8000
+                    doInput = true
+                }
+                conn.connect()
+                if (conn.responseCode == HttpURLConnection.HTTP_OK) {
+                    val bmp = conn.inputStream.use { stream -> BitmapFactory.decodeStream(stream) }
+                    if (bmp != null) {
+                        runOnUiThread { target.setImageBitmap(bmp) }
+                    }
+                }
+            } catch (_: Exception) {
+            } finally {
+                conn?.disconnect()
+            }
+        }.start()
+    }
+
+    private fun setupBrandAnimationsAndLogos() {
+        val topLogo = resources.getIdentifier("topLogo", "id", packageName).let { if (it != 0) findViewById<ImageView?>(it) else null }
+        val homeLogo = resources.getIdentifier("homeLogo", "id", packageName).let { if (it != 0) findViewById<ImageView?>(it) else null }
+
+        val logoHgzy = resources.getIdentifier("logoHgzy", "id", packageName).let { if (it != 0) findViewById<ImageView?>(it) else null }
+        val logoDkwin = resources.getIdentifier("logoDkwin", "id", packageName).let { if (it != 0) findViewById<ImageView?>(it) else null }
+        val logoBdwin = resources.getIdentifier("logoBdwin", "id", packageName).let { if (it != 0) findViewById<ImageView?>(it) else null }
+
+        topLogo?.let { startSpinAnimation(it, 4200L) }
+        homeLogo?.let { startSpinAnimation(it, 3400L) }
+
+        loadImageToView(hgzyLogoUrl, logoHgzy)
+        loadImageToView(dkwinLogoUrl, logoDkwin)
+        loadImageToView(bdwinLogoUrl, logoBdwin)
+
+        logoHgzy?.let { startSpinAnimation(it, 3000L) }
+        logoDkwin?.let { startSpinAnimation(it, 3200L) }
+        logoBdwin?.let { startSpinAnimation(it, 3400L) }
+
+        // বাংলা লেখা একদম সাদা
+        resources.getIdentifier("welcomeBn", "id", packageName).takeIf { it != 0 }?.let {
+            findViewById<TextView?>(it)?.setTextColor(Color.WHITE)
+        }
+        resources.getIdentifier("descBn", "id", packageName).takeIf { it != 0 }?.let {
+            findViewById<TextView?>(it)?.setTextColor(Color.WHITE)
+        }
+
+        // English টেক্সটে রঙ-পরিবর্তন অ্যানিমেশন
+        resources.getIdentifier("communityEn", "id", packageName).takeIf { it != 0 }?.let {
+            startEnglishColorSpin(findViewById<TextView?>(it))
+        }
+        resources.getIdentifier("subTitleEn", "id", packageName).takeIf { it != 0 }?.let {
+            startEnglishColorSpin(findViewById<TextView?>(it))
+        }
+
+        // কার্ড ক্লিক করলে সংশ্লিষ্ট সাইট খোলা
+        resources.getIdentifier("cardHgzy", "id", packageName).takeIf { it != 0 }?.let {
+            findViewById<View?>(it)?.setOnClickListener { openUrlInCurrentTab("https://hgzy36.com") }
+        }
+        resources.getIdentifier("cardDkwin", "id", packageName).takeIf { it != 0 }?.let {
+            findViewById<View?>(it)?.setOnClickListener { openUrlInCurrentTab("https://dkwin9.com") }
+        }
+        resources.getIdentifier("cardBdwin", "id", packageName).takeIf { it != 0 }?.let {
+            findViewById<View?>(it)?.setOnClickListener { openUrlInCurrentTab("https://bdwin24.one") }
+        }
     }
 
     private fun updateTabsBadge() {
@@ -414,6 +548,8 @@ class MainActivity : Activity() {
     }
 
     override fun onDestroy() {
+        activeAnimators.forEach { it.cancel() }
+        activeAnimators.clear()
         if (::web.isInitialized) {
             web.stopLoading()
             web.loadUrl("about:blank")
