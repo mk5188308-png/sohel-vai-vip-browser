@@ -2,7 +2,7 @@
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#F4F7FB">
+    android:background="#0D0B1E">
 
     <!-- মূল ব্রাউজার লেআউট -->
     <LinearLayout
@@ -10,7 +10,7 @@
         android:layout_height="match_parent"
         android:orientation="vertical">
 
-        <!-- টপ অ্যাড্রেস বার (আগের ID ও রঙ বজায় রাখা হয়েছে) -->
+        <!-- টপ অ্যাড্রেস বার -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="58dp"
@@ -20,12 +20,12 @@
             android:background="#07111F">
 
             <ImageView
-    android:id="@+id/topLogo"
-    android:layout_width="40dp"
-    android:layout_height="40dp"
-    android:scaleType="centerCrop"
-    android:background="#00E5A8"
-    android:contentDescription="Brand Logo" />
+                android:id="@+id/topLogo"
+                android:layout_width="40dp"
+                android:layout_height="40dp"
+                android:scaleType="centerCrop"
+                android:background="#00E5A8"
+                android:contentDescription="Brand Logo" />
 
             <EditText
                 android:id="@+id/addressBar"
@@ -90,41 +90,73 @@
                 android:id="@+id/homeView"
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
-                android:background="#F4F7FB"
+                android:background="#0D0B1E"
                 android:padding="16dp">
 
-                        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="vertical"
-            android:gravity="center_horizontal">
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:gravity="center_horizontal">
 
-            <ImageView
-                android:id="@+id/homeLogo"
-                android:layout_width="76dp"
-                android:layout_height="76dp"
-                android:layout_marginTop="16dp"
-                android:layout_marginBottom="8dp"
-                android:scaleType="centerCrop"
-                android:contentDescription="VIP Logo" />
+                    <ImageView
+                        android:id="@+id/homeLogo"
+                        android:layout_width="88dp"
+                        android:layout_height="88dp"
+                        android:layout_marginTop="12dp"
+                        android:layout_marginBottom="8dp"
+                        android:scaleType="centerCrop"
+                        android:contentDescription="VIP Logo" />
 
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="20dp"
-                android:text="SOHEL VAI VIP"
-                android:textSize="28sp"
-                android:textStyle="bold"
-                android:textColor="#07111F" />
-
-                    <TextView
+                    <!-- SOHEL VAI VIP-এর বদলে নতুন টাইটেল -->
+                    <LinearLayout
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="4dp"
-                        android:layout_marginBottom="18dp"
-                        android:text="Search a website above or pick a shortcut"
+                        android:orientation="horizontal"
+                        android:gravity="center"
+                        android:layout_marginTop="8dp">
+
+                        <TextView
+                            android:id="@+id/welcomeBn"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="স্বাগতম "
+                            android:textSize="21sp"
+                            android:textStyle="bold"
+                            android:textColor="#FFFFFF" />
+
+                        <TextView
+                            android:id="@+id/communityEn"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="SOHEL VAI COMMUNITY"
+                            android:textSize="21sp"
+                            android:textStyle="bold"
+                            android:textColor="#00E5FF" />
+                    </LinearLayout>
+
+                    <!-- সাব-টাইটেল ও বাংলা বর্ণনা -->
+                    <TextView
+                        android:id="@+id/subTitleEn"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="6dp"
+                        android:text="✦ PREMIUM TRADING COMMUNITY ✦"
+                        android:textSize="12sp"
+                        android:textStyle="bold"
+                        android:textColor="#C084FC" />
+
+                    <TextView
+                        android:id="@+id/descBn"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="10dp"
+                        android:layout_marginBottom="16dp"
+                        android:layout_marginHorizontal="8dp"
+                        android:gravity="center"
+                        android:text="আমাদের কমিউনিটিতে যুক্ত হয়ে VIP আপডেট, গাইড ও টুলস দেখুন।"
                         android:textSize="13sp"
-                        android:textColor="#526071" />
+                        android:textColor="#FFFFFF" />
 
                     <!-- Incognito / Quick Bar -->
                     <LinearLayout
@@ -158,15 +190,108 @@
                             android:textColor="#07111F" />
                     </LinearLayout>
 
-                    <!-- শর্টকাট গ্রিড -->
+                    <!-- ১. HGZY (লাল) -->
+                    <LinearLayout
+                        android:id="@+id/cardHgzy"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="16dp"
+                        android:layout_marginHorizontal="4dp"
+                        android:padding="12dp"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal"
+                        android:background="#1A1026">
+
+                        <ImageView
+                            android:id="@+id/logoHgzy"
+                            android:layout_width="54dp"
+                            android:layout_height="54dp"
+                            android:scaleType="centerCrop"
+                            android:contentDescription="HGZY Logo" />
+
+                        <TextView
+                            android:id="@+id/titleHgzy"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:layout_marginStart="14dp"
+                            android:text="HGZY"
+                            android:textSize="18sp"
+                            android:textStyle="bold"
+                            android:textColor="#FF2A4B" />
+                    </LinearLayout>
+
+                    <!-- ২. DKWIN (হলুদ) -->
+                    <LinearLayout
+                        android:id="@+id/cardDkwin"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="10dp"
+                        android:layout_marginHorizontal="4dp"
+                        android:padding="12dp"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal"
+                        android:background="#1A1026">
+
+                        <ImageView
+                            android:id="@+id/logoDkwin"
+                            android:layout_width="54dp"
+                            android:layout_height="54dp"
+                            android:scaleType="centerCrop"
+                            android:contentDescription="DKWIN Logo" />
+
+                        <TextView
+                            android:id="@+id/titleDkwin"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:layout_marginStart="14dp"
+                            android:text="DKWIN"
+                            android:textSize="18sp"
+                            android:textStyle="bold"
+                            android:textColor="#FFD400" />
+                    </LinearLayout>
+
+                    <!-- ৩. BDWIN24 (নীল) -->
+                    <LinearLayout
+                        android:id="@+id/cardBdwin"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="10dp"
+                        android:layout_marginHorizontal="4dp"
+                        android:padding="12dp"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal"
+                        android:background="#1A1026">
+
+                        <ImageView
+                            android:id="@+id/logoBdwin"
+                            android:layout_width="54dp"
+                            android:layout_height="54dp"
+                            android:scaleType="centerCrop"
+                            android:contentDescription="BDWIN24 Logo" />
+
+                        <TextView
+                            android:id="@+id/titleBdwin"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:layout_marginStart="14dp"
+                            android:text="BDWIN24"
+                            android:textSize="18sp"
+                            android:textStyle="bold"
+                            android:textColor="#2979FF" />
+                    </LinearLayout>
+
+                    <!-- পুরোনো শর্টকাট গ্রিড (MainActivity.kt-এর ID রেফারেন্স ঠিক রাখতে রাখা হয়েছে) -->
                     <GridLayout
                         android:id="@+id/shortcutGrid"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="16dp"
+                        android:layout_marginTop="14dp"
                         android:columnCount="4"
-                        android:padding="12dp"
-                        android:background="#FFFFFF">
+                        android:padding="10dp"
+                        android:background="#17132B">
 
                         <Button
                             android:id="@+id/scHgzy"
@@ -204,7 +329,7 @@
             </ScrollView>
         </FrameLayout>
 
-        <!-- বটম টুলবার (আগের ID ও @style/BrowserTool বজায় রাখা হয়েছে) -->
+        <!-- বটম টুলবার -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="54dp"
