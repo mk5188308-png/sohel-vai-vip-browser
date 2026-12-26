@@ -19,14 +19,13 @@
             android:padding="9dp"
             android:background="#07111F">
 
-            <TextView
-                android:layout_width="40dp"
-                android:layout_height="40dp"
-                android:gravity="center"
-                android:text="SV"
-                android:textStyle="bold"
-                android:textColor="#07111F"
-                android:background="#00E5A8" />
+            <ImageView
+    android:id="@+id/topLogo"
+    android:layout_width="40dp"
+    android:layout_height="40dp"
+    android:scaleType="centerCrop"
+    android:background="#00E5A8"
+    android:contentDescription="Brand Logo" />
 
             <EditText
                 android:id="@+id/addressBar"
@@ -94,20 +93,29 @@
                 android:background="#F4F7FB"
                 android:padding="16dp">
 
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="vertical"
-                    android:gravity="center_horizontal">
+                        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:gravity="center_horizontal">
 
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="20dp"
-                        android:text="SOHEL VAI VIP"
-                        android:textSize="28sp"
-                        android:textStyle="bold"
-                        android:textColor="#07111F" />
+            <ImageView
+                android:id="@+id/homeLogo"
+                android:layout_width="76dp"
+                android:layout_height="76dp"
+                android:layout_marginTop="16dp"
+                android:layout_marginBottom="8dp"
+                android:scaleType="centerCrop"
+                android:contentDescription="VIP Logo" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="20dp"
+                android:text="SOHEL VAI VIP"
+                android:textSize="28sp"
+                android:textStyle="bold"
+                android:textColor="#07111F" />
 
                     <TextView
                         android:layout_width="wrap_content"
